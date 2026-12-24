@@ -57,6 +57,7 @@ export const CRYPTO_ASSET_CATALOG: CryptoAssetDefinition[] = [
       { value: "Arbitrum", label: "Arbitrum One", hint: "Layer 2", blockchainSlug: "arbitrum" },
       { value: "Optimism", label: "Optimism", hint: "Layer 2", blockchainSlug: "optimism" },
       { value: "Avalanche", label: "Avalanche C-Chain", hint: "C-Chain", blockchainSlug: "avalanchec" },
+      { value: "Solana", label: "Solana", hint: "SPL token", blockchainSlug: "solana" },
     ],
   },
   {
@@ -69,6 +70,34 @@ export const CRYPTO_ASSET_CATALOG: CryptoAssetDefinition[] = [
       { value: "TRC20", label: "TRC20", hint: "Tron", blockchainSlug: "tron" },
       { value: "BEP20", label: "BEP20", hint: "BSC", blockchainSlug: "smartchain" },
       { value: "Polygon", label: "Polygon", blockchainSlug: "polygon" },
+      { value: "Solana", label: "Solana", blockchainSlug: "solana" },
+      { value: "Base", label: "Base", hint: "Layer 2", blockchainSlug: "base" },
+      { value: "Arc", label: "Arc Network", hint: "Circle Arc" },
+    ],
+  },
+  {
+    symbol: "EURC",
+    name: "Euro Coin",
+    chains: [
+      { value: "ERC20", label: "Ethereum", blockchainSlug: "ethereum" },
+      { value: "Solana", label: "Solana", blockchainSlug: "solana" },
+    ],
+  },
+  {
+    symbol: "USDE",
+    name: "Ethena USDe",
+    chains: [
+      { value: "ERC20", label: "Ethereum", blockchainSlug: "ethereum" },
+      { value: "BEP20", label: "BNB Smart Chain", blockchainSlug: "smartchain" },
+      { value: "Base", label: "Base", blockchainSlug: "base" },
+      { value: "Solana", label: "Solana", blockchainSlug: "solana" },
+    ],
+  },
+  {
+    symbol: "USDS",
+    name: "Sky Dollar (USDS)",
+    chains: [
+      { value: "ERC20", label: "Ethereum", blockchainSlug: "ethereum" },
       { value: "Solana", label: "Solana", blockchainSlug: "solana" },
     ],
   },
@@ -124,7 +153,16 @@ export const CRYPTO_ASSET_CATALOG: CryptoAssetDefinition[] = [
     symbol: "POL",
     name: "Polygon (POL)",
     iconSlug: "polygon",
-    chains: [{ value: "Polygon", label: "Polygon", blockchainSlug: "polygon" }],
+    chains: [
+      { value: "Polygon", label: "Polygon", blockchainSlug: "polygon" },
+      { value: "ERC20", label: "Ethereum", blockchainSlug: "ethereum" },
+    ],
+  },
+  {
+    symbol: "ZEC",
+    name: "Zcash",
+    iconSlug: "zcash",
+    chains: [{ value: "Zcash", label: "Zcash (transparent)", hint: "t1… address", blockchainSlug: "zcash" }],
   },
   {
     symbol: "AVAX",
