@@ -5,6 +5,7 @@ import { eq, and } from "@workspace/db/orm";
 import { requireAuth } from "../../middlewares/auth";
 import { ensurePaymentGatewayQrs } from "../../helpers/qrCodeService";
 import { mapEnrichedDepositGateway } from "../../helpers/paymentCredentialsService";
+import { isSupportedCryptoCurrency } from "../../helpers/cryptoCurrencies";
 
 const router = Router();
 
@@ -39,16 +40,25 @@ router.get("/qr/:address", requireAuth, async (req, res) => {
 
 router.post("/deposit", requireAuth, async (req, res) => {
   const { userId } = (req as any).user;
-  const { amount, currency, txHash, gatewayId } = req.body;
+  const { amount, txHash, gatewayId } = req.body;
+  const currency = String(req.body.currency || "").trim().toUpperCase();
   if (!amount || !currency || !txHash) {
     res.status(400).json({ error: "amount, currency, and txHash are required" });
+    return;
+  }
+  if (!(Number(amount) > 0)) {
+    res.status(400).json({ error: "Amount must be positive" });
+    return;
+  }
+  if (!isSupportedCryptoCurrency(currency)) {
+    res.status(400).json({ error: `${currency} deposits are not supported` });
     return;
   }
 
   let gw: typeof paymentGatewaysTable.$inferSelect | undefined;
   if (gatewayId) {
     const [row] = await db.select().from(paymentGatewaysTable).where(eq(paymentGatewaysTable.id, Number(gatewayId))).limit(1);
-    if (!row || !row.isEnabled) {
+    if (!row || !row.isEnabled || row.type !== "crypto" || (row.symbol || "").trim().toUpperCase() !== currency) {
       res.status(400).json({ error: "Invalid crypto gateway" });
       return;
     }
@@ -59,7 +69,7 @@ router.post("/deposit", requireAuth, async (req, res) => {
     userId,
     type: "deposit",
     amount: String(amount),
-    currency,
+    currency: currency as typeof transactionsTable.$inferSelect.currency,
     status: "pending",
     paymentMethod: `Crypto (${currency}${gw ? ` · ${gw.network || ""}` : ""})`.replace(/ · $/, ""),
     txHash: String(txHash).trim(),

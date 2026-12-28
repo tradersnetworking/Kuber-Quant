@@ -78,6 +78,8 @@ export const CRYPTO_ASSET_CATALOG: CryptoAssetDefinition[] = [
   {
     symbol: "EURC",
     name: "Euro Coin",
+    iconSlug: "ethereum",
+    tokenAddress: "0x1aBaEA1f7C830bD89Acc67eC4af516284b1bC33c",
     chains: [
       { value: "ERC20", label: "Ethereum", blockchainSlug: "ethereum" },
       { value: "Solana", label: "Solana", blockchainSlug: "solana" },
@@ -86,6 +88,8 @@ export const CRYPTO_ASSET_CATALOG: CryptoAssetDefinition[] = [
   {
     symbol: "USDE",
     name: "Ethena USDe",
+    iconSlug: "ethereum",
+    tokenAddress: "0x4c9EDD5852cd905f086C759E8383e09bff1E68B3",
     chains: [
       { value: "ERC20", label: "Ethereum", blockchainSlug: "ethereum" },
       { value: "BEP20", label: "BNB Smart Chain", blockchainSlug: "smartchain" },
@@ -96,6 +100,8 @@ export const CRYPTO_ASSET_CATALOG: CryptoAssetDefinition[] = [
   {
     symbol: "USDS",
     name: "Sky Dollar (USDS)",
+    iconSlug: "ethereum",
+    tokenAddress: "0xdC035D45d973E3EC169d2276DDab16f1e407384F",
     chains: [
       { value: "ERC20", label: "Ethereum", blockchainSlug: "ethereum" },
       { value: "Solana", label: "Solana", blockchainSlug: "solana" },
@@ -135,7 +141,10 @@ export const CRYPTO_ASSET_CATALOG: CryptoAssetDefinition[] = [
     symbol: "DOGE",
     name: "Dogecoin",
     iconSlug: "doge",
-    chains: [{ value: "Dogecoin", label: "Dogecoin", blockchainSlug: "doge" }],
+    chains: [
+      { value: "Dogecoin", label: "Dogecoin", blockchainSlug: "doge" },
+      { value: "BEP20", label: "BNB Smart Chain", blockchainSlug: "smartchain" },
+    ],
   },
   {
     symbol: "LTC",

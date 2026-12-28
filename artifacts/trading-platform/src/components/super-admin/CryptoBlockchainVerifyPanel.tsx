@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, Link2, Loader2 } from "lucide-react";
 import { staffFetch } from "@/lib/staff-api";
+import { isSupportedCrypto } from "@/components/wallet/supported-crypto";
 
 export type BlockchainVerification = {
   verified: boolean;
@@ -29,7 +30,7 @@ export function isCryptoTransaction(tx: {
   paymentMethod?: string | null;
 }) {
   if (tx.gatewayProvider === "crypto") return true;
-  if (tx.txHash && ["BTC", "ETH", "USDT"].includes(String(tx.currency || "").toUpperCase())) return true;
+  if (tx.txHash && isSupportedCrypto(tx.currency)) return true;
   if ((tx.paymentMethod || "").toLowerCase().includes("crypto")) return true;
   return false;
 }

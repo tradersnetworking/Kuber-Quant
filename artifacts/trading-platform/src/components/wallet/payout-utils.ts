@@ -1,4 +1,5 @@
 import type { PaymentAccount } from "./payout-account-types";
+import { isSupportedCrypto } from "./supported-crypto";
 
 export function formatPayoutAccount(acc: PaymentAccount): string {
   if (acc.accountType === "bank") {
@@ -32,7 +33,7 @@ export function walletBalanceForCurrency(
   },
 ): number {
   const cur = currency.toUpperCase();
-  if (["BTC", "ETH", "USDT"].includes(cur)) return wallet?.cryptoBalance || 0;
+  if (isSupportedCrypto(cur)) return wallet?.cryptoBalance || 0;
   const fiatUsd = wallet?.fiatBalance || 0;
   const rates = wallet?.exchangeRates;
   if (cur === "INR") return fiatUsd * (rates?.USD_INR ?? 83.5);

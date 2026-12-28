@@ -1,7 +1,7 @@
 import { db, usersTable, walletLedgerTable } from "@workspace/db";
 import { eq, desc, and, inArray, sql, gte, lte } from "@workspace/db/orm";
 
-const CRYPTO_CURRENCIES = new Set(["BTC", "ETH", "USDT", "TRX", "BNB"]);
+import { CRYPTO_CURRENCIES } from "./cryptoCurrencies";
 
 export type WalletType = "fiat" | "crypto";
 export type LedgerType = "deposit" | "withdrawal" | "profit" | "referral" | "investment" | "bonus" | "adjustment" | "transfer";

@@ -10,6 +10,7 @@ import {
   formatCryptoAssetLabel,
   getCryptoDisplayName,
 } from "@/components/wallet/crypto-asset-catalog";
+import { normalizeNetwork } from "@/components/wallet/supported-crypto";
 
 export {
   CRYPTO_ASSET_CATALOG,
@@ -64,7 +65,7 @@ export function defaultNetworkForSymbol(symbol: string): string {
 
 export function networksMatch(a?: string | null, b?: string | null): boolean {
   if (!a || !b) return false;
-  return a.trim().toUpperCase() === b.trim().toUpperCase();
+  return normalizeNetwork(a) === normalizeNetwork(b);
 }
 
 export function formatCryptoLabel(symbol?: string | null, network?: string | null): string {

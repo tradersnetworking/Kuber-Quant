@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { isSupportedCrypto } from "@/components/wallet/supported-crypto";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -95,7 +96,7 @@ function payoutDestinationLabel(tx: TxnRequest): string {
 }
 
 function fmtAmount(n: number, currency: string) {
-  const prefix = !["BTC", "ETH"].includes(currency) && currency !== "USDT" ? "$" : "";
+  const prefix = !isSupportedCrypto(currency) ? "$" : "";
   return `${prefix}${Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 8 })} ${currency}`;
 }
 

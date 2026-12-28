@@ -52,8 +52,8 @@ export function WithdrawToPersonalAccountForm({ onSuccess, compact }: FormProps)
   const [method, setMethod] = useState<WalletWithdrawMethod>("upi");
   const [payoutConfirmed, setPayoutConfirmed] = useState(false);
   const [fiatCurrency, setFiatCurrency] = useState<string>("INR");
-  const [cryptoSymbol, setCryptoSymbol] = useState("USDT");
-  const [cryptoChain, setCryptoChain] = useState("TRC20");
+  const [cryptoSymbol, setCryptoSymbol] = useState("");
+  const [cryptoChain, setCryptoChain] = useState("");
   const [shareOpen, setShareOpen] = useState(false);
   const [sharePayload, setSharePayload] = useState<ProfitSharePayload | null>(null);
   const [securityOpen, setSecurityOpen] = useState(false);
@@ -90,9 +90,7 @@ export function WithdrawToPersonalAccountForm({ onSuccess, compact }: FormProps)
   const isCrypto = method === "crypto";
   const isGateway = method === "gateway";
 
-  const currency = isCrypto
-    ? (cryptoSymbol as "BTC" | "ETH" | "USDT")
-    : (fiatCurrency as "INR" | "USD" | "EUR");
+  const currency = isCrypto ? (cryptoSymbol || "USDT") : fiatCurrency;
   const available = walletBalanceForCurrency(currency, wallet as any);
   const maxWithdraw = maxWithdrawAmountBeforeFee(available);
   const parsedAmount = Number(amount);
@@ -363,7 +361,7 @@ export function WithdrawToPersonalAccountForm({ onSuccess, compact }: FormProps)
 
           {isCrypto && (
             <p className="text-[10px] text-muted-foreground">
-              Available balance: {formatWithdrawLimit(available, cryptoSymbol)}
+              Available balance: {formatWithdrawLimit(available, currency)}
             </p>
           )}
 

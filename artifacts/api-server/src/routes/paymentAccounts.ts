@@ -4,6 +4,9 @@ import { eq, and } from "@workspace/db/orm";
 import { requireAuth } from "../middlewares/auth";
 import { WalletError } from "../helpers/walletService";
 import { createWithdrawalRequest } from "../helpers/withdrawalService";
+import {
+  SUPPORTED_CRYPTO, isSupportedCryptoCurrency, isSupportedCryptoPair, normalizeCryptoNetwork,
+} from "../helpers/cryptoCurrencies";
 import { verifyTotpCode } from "../helpers/totpUtil";
 import {
   createWithdrawalConfirmation, loadPendingWithdrawal, markWithdrawalConfirmed, verifyWithdrawalPassword,
@@ -46,7 +49,7 @@ function formatPaymentMethod(a: typeof userPaymentAccountsTable.$inferSelect): s
 function currencyForAccount(a: typeof userPaymentAccountsTable.$inferSelect): string {
   if (a.accountType === "crypto") {
     const sym = (a.cryptoSymbol || "USDT").toUpperCase();
-    if (["BTC", "ETH", "USDT", "USDC", "BNB", "TRX", "SOL", "XRP", "DOGE", "LTC"].includes(sym)) return sym;
+    if (isSupportedCryptoCurrency(sym)) return sym;
     return "USDT";
   }
   return "USD";
@@ -56,16 +59,15 @@ function normalizeNetwork(n?: string | null): string {
   return (n || "").trim().toUpperCase();
 }
 
-const USDT_CHAINS = new Set(["TRC20", "ERC20", "BEP20"]);
-
 function validateCryptoAccount(symbol?: string | null, network?: string | null): string | null {
   if (!network?.trim()) return "cryptoNetwork is required for crypto accounts";
   if (!(symbol || "").trim()) return "cryptoSymbol is required for crypto accounts";
   if (network.trim().length < 2) return "Enter a valid network / chain name";
-  const sym = (symbol || "USDT").toUpperCase();
-  const net = normalizeNetwork(network);
-  if (sym === "USDT" && !USDT_CHAINS.has(net)) {
-    return "USDT withdrawals support TRC20, ERC20, or BEP20 only";
+  const sym = (symbol || "USDT").trim().toUpperCase();
+  const chains = SUPPORTED_CRYPTO[sym];
+  if (!chains) return `${sym} withdrawals are not supported`;
+  if (!isSupportedCryptoPair(sym, network)) {
+    return `${sym} withdrawals support ${chains.join(", ")} only`;
   }
   return null;
 }
@@ -202,13 +204,15 @@ router.post("/withdraw", requireAuth, validateBody(WithdrawRequestBody), async (
       res.status(400).json({ error: cryptoErr });
       return;
     }
-    if (cryptoNetwork && normalizeNetwork(cryptoNetwork) !== normalizeNetwork(account.cryptoNetwork)) {
+    if (cryptoNetwork && normalizeCryptoNetwork(cryptoNetwork) !== normalizeCryptoNetwork(account.cryptoNetwork)) {
       res.status(400).json({ error: `Account chain (${account.cryptoNetwork}) does not match selected chain (${cryptoNetwork})` });
       return;
     }
   }
 
-  const currency = bodyCurrency || currencyForAccount(account);
+  const currency = account.accountType === "crypto"
+    ? currencyForAccount(account)
+    : bodyCurrency || currencyForAccount(account);
   const chainLabel = account.accountType === "crypto" && account.cryptoNetwork
     ? ` [${normalizeNetwork(account.cryptoNetwork)}]`
     : "";

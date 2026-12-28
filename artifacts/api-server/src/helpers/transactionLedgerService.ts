@@ -15,7 +15,7 @@ import { accrueReferralCommission } from "./referralCommissionService";
 import { emitN8nEvent } from "./n8nWebhookService";
 import { emitSiemEvent } from "./siemExportService";
 
-const CRYPTO = new Set(["BTC", "ETH", "USDT"]);
+import { CRYPTO_CURRENCIES as CRYPTO } from "./cryptoCurrencies";
 
 async function getSetting(key: string, fallback: string): Promise<string> {
   const [row] = await db.select().from(siteSettingsTable).where(eq(siteSettingsTable.key, key)).limit(1);

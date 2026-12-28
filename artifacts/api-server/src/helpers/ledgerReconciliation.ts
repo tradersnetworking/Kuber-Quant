@@ -24,7 +24,7 @@ export type ReconciliationReport = {
 };
 
 const DRIFT_TOLERANCE = 0.000001;
-const CRYPTO_CURRENCIES = new Set(["BTC", "ETH", "USDT", "TRX", "BNB"]);
+import { CRYPTO_CURRENCIES } from "./cryptoCurrencies";
 
 type LedgerBalanceSnapshot = {
   fiat: number;

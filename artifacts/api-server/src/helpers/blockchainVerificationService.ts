@@ -1,5 +1,6 @@
 import { db, transactionsTable, paymentGatewaysTable } from "@workspace/db";
 import { eq, and, ne } from "@workspace/db/orm";
+import { isSupportedCryptoCurrency } from "./cryptoCurrencies";
 
 export type BlockchainVerificationResult = {
   verified: boolean;
@@ -166,11 +167,12 @@ async function verifyTron(txHash: string, expectedAddress: string | null, expect
   const addressMatch = !expectedAddress || normalizeAddr(recipient) === normalizeAddr(expectedAddress);
   const amountMatch = onChainAmount != null && amountsClose(expectedAmount, onChainAmount);
   const required = REQUIRED_CONFIRMATIONS.TRC20;
-  const verified = confirmed && confirmations >= required && addressMatch && amountMatch;
+  const symbolMatch = onChainSymbol === symbol.toUpperCase();
+  const verified = confirmed && confirmations >= required && addressMatch && amountMatch && symbolMatch;
 
   return {
     verified,
-    status: verified ? "confirmed" : !confirmed ? "pending" : addressMatch && amountMatch ? "pending" : "mismatch",
+    status: verified ? "confirmed" : !confirmed ? "pending" : addressMatch && amountMatch && symbolMatch ? "pending" : "mismatch",
     network: "TRON",
     symbol: onChainSymbol,
     txHash,
@@ -190,7 +192,9 @@ async function verifyTron(txHash: string, expectedAddress: string | null, expect
         ? "Transaction found but not yet confirmed."
         : !addressMatch
           ? "Recipient address does not match platform deposit wallet."
-          : "On-chain amount does not match declared deposit amount.",
+          : !symbolMatch
+            ? `On-chain token (${onChainSymbol}) does not match ${symbol}.`
+            : "On-chain amount does not match declared deposit amount.",
   };
 }
 
@@ -243,11 +247,12 @@ async function verifyEvmScan(opts: {
   const addressMatch = !opts.expectedAddress || normalizeAddr(recipient) === normalizeAddr(opts.expectedAddress);
   const amountMatch = onChainAmount != null && amountsClose(opts.expectedAmount, onChainAmount);
   const required = REQUIRED_CONFIRMATIONS[opts.network] || 12;
-  const verified = confirmed && confirmations >= required && addressMatch && amountMatch;
+  const symbolMatch = onChainSymbol === opts.symbol.toUpperCase();
+  const verified = confirmed && confirmations >= required && addressMatch && amountMatch && symbolMatch;
 
   return {
     verified,
-    status: verified ? "confirmed" : !confirmed ? "pending" : addressMatch && amountMatch ? "pending" : "mismatch",
+    status: verified ? "confirmed" : !confirmed ? "pending" : addressMatch && amountMatch && symbolMatch ? "pending" : "mismatch",
     network: opts.network,
     symbol: onChainSymbol,
     txHash: opts.txHash,
@@ -267,7 +272,9 @@ async function verifyEvmScan(opts: {
         ? "Transaction found but awaiting confirmations."
         : !addressMatch
           ? "Recipient address does not match platform deposit wallet."
-          : "On-chain amount does not match declared deposit amount.",
+          : !symbolMatch
+            ? `On-chain token (${onChainSymbol}) does not match ${opts.symbol}.`
+            : "On-chain amount does not match declared deposit amount.",
   };
 }
 
@@ -349,6 +356,6 @@ export async function verifyBlockchainDeposit(transactionId: number): Promise<Bl
 
 export function isCryptoDeposit(txn: { gatewayProvider?: string | null; currency?: string; txHash?: string | null }) {
   if (txn.gatewayProvider === "crypto") return true;
-  if (txn.txHash && ["BTC", "ETH", "USDT"].includes(String(txn.currency || "").toUpperCase())) return true;
+  if (txn.txHash && isSupportedCryptoCurrency(txn.currency)) return true;
   return false;
 }

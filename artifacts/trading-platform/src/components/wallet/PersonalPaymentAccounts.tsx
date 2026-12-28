@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearch } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,9 +13,9 @@ import { authFetchJson } from "@/lib/token-store";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Edit2, Trash2, Star, Building2, QrCode, Wallet, Loader2, IndianRupee } from "lucide-react";
 import { formatCryptoLabel } from "./crypto-networks";
-import { CryptoAssetPicker } from "./CryptoAssetPicker";
+import { CryptoCoinNetworkSelect } from "./CryptoCoinNetworkSelect";
 import { CryptoAssetIcon } from "./CryptoAssetIcon";
-import { findCatalogAsset } from "./crypto-asset-catalog";
+import { cryptoTicker, findSupportedCoin, findSupportedNetwork, networkLabel } from "./supported-crypto";
 import { UserQrUploadButton } from "./UserQrUploadButton";
 import { PayoutAccountDetailsCard } from "./PayoutAccountDetailsCard";
 import { resolvePayoutQrSrc } from "./deposit-account-utils";
@@ -44,10 +45,8 @@ type AccountForm = {
 const EMPTY: AccountForm = {
   label: "", accountType: "bank", accountHolderName: "", bankName: "",
   accountNumber: "", ifscCode: "", branchName: "", upiId: "", digitalRupeeId: "", upiQrUrl: "",
-  cryptoSymbol: "USDT", cryptoNetwork: "TRC20", walletAddress: "", walletQrUrl: "", isDefault: false,
+  cryptoSymbol: "", cryptoNetwork: "", walletAddress: "", walletQrUrl: "", isDefault: false,
 };
-
-const EMPTY_CRYPTO_META = { coinName: "Tether USD" };
 
 const TYPE_ICON = { bank: Building2, upi: QrCode, digital_rupee: IndianRupee, crypto: Wallet };
 
@@ -96,8 +95,24 @@ export function PersonalPaymentAccounts({ onSelect }: { onSelect?: (acc: Payment
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<PaymentAccount | null>(null);
   const [form, setForm] = useState({ ...EMPTY });
-  const [cryptoMeta, setCryptoMeta] = useState(EMPTY_CRYPTO_META);
   const [saving, setSaving] = useState(false);
+  const search = useSearch();
+
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    if (params.get("tab") !== "payout" || params.get("type") !== "crypto") return;
+    const coin = findSupportedCoin(params.get("coin"));
+    const network = findSupportedNetwork(coin?.symbol, params.get("network"));
+    setEditing(null);
+    setForm({
+      ...EMPTY,
+      accountType: "crypto",
+      cryptoSymbol: coin?.symbol ?? "",
+      cryptoNetwork: network?.value ?? "",
+      label: coin && network ? `${coin.ticker} ${network.label}` : "",
+    });
+    setOpen(true);
+  }, [search]);
 
   const { data: accounts = [], isLoading } = useQuery({
     queryKey: ["/api/wallet/payment-accounts"],
@@ -107,7 +122,6 @@ export function PersonalPaymentAccounts({ onSelect }: { onSelect?: (acc: Payment
   function openNew(type?: PaymentAccount["accountType"]) {
     setEditing(null);
     setForm({ ...EMPTY, accountType: type || "bank" });
-    setCryptoMeta(EMPTY_CRYPTO_META);
     setOpen(true);
   }
 
@@ -124,13 +138,12 @@ export function PersonalPaymentAccounts({ onSelect }: { onSelect?: (acc: Payment
       upiId: acc.upiId || "",
       digitalRupeeId: acc.digitalRupeeId || "",
       upiQrUrl: acc.upiQrUrl || "",
-      cryptoSymbol: acc.cryptoSymbol || "USDT",
-      cryptoNetwork: acc.cryptoNetwork || "",
+      cryptoSymbol: findSupportedCoin(acc.cryptoSymbol)?.symbol ?? "",
+      cryptoNetwork: findSupportedNetwork(acc.cryptoSymbol, acc.cryptoNetwork)?.value ?? "",
       walletAddress: acc.walletAddress || "",
       walletQrUrl: acc.walletQrUrl || "",
       isDefault: acc.isDefault,
     });
-    setCryptoMeta({ coinName: findCatalogAsset(acc.cryptoSymbol || "")?.name || acc.cryptoSymbol || "" });
     setOpen(true);
   }
 
@@ -157,8 +170,8 @@ export function PersonalPaymentAccounts({ onSelect }: { onSelect?: (acc: Payment
       toast({ title: "Wallet address required", variant: "destructive" });
       return;
     }
-    if (form.accountType === "crypto" && !form.cryptoNetwork?.trim()) {
-      toast({ title: "Chain required", description: "Select a network (e.g. TRC20, ERC20, BEP20 for USDT).", variant: "destructive" });
+    if (form.accountType === "crypto" && !findSupportedNetwork(form.cryptoSymbol, form.cryptoNetwork)) {
+      toast({ title: "Coin and network required", description: "Select a coin and its network.", variant: "destructive" });
       return;
     }
     setSaving(true);
@@ -351,13 +364,21 @@ export function PersonalPaymentAccounts({ onSelect }: { onSelect?: (acc: Payment
 
             {form.accountType === "crypto" && (
               <>
-                <CryptoAssetPicker
-                  value={{ symbol: form.cryptoSymbol, network: form.cryptoNetwork, coinName: cryptoMeta.coinName }}
-                  onChange={next => {
-                    setForm(f => ({ ...f, cryptoSymbol: next.symbol, cryptoNetwork: next.network }));
-                    setCryptoMeta({ coinName: next.coinName });
-                  }}
-                  onAutoName={label => setForm(f => ({ ...f, label: f.label.trim() ? f.label : label }))}
+                <CryptoCoinNetworkSelect
+                  symbol={form.cryptoSymbol}
+                  network={form.cryptoNetwork}
+                  onChange={(symbol, network) => setForm(f => {
+                    const previous = f.cryptoNetwork ? `${cryptoTicker(f.cryptoSymbol)} ${networkLabel(f.cryptoSymbol, f.cryptoNetwork)}` : "";
+                    const autoLabel = !f.label.trim() || f.label === previous;
+                    return {
+                      ...f,
+                      cryptoSymbol: symbol,
+                      cryptoNetwork: network,
+                      label: autoLabel
+                        ? (network ? `${cryptoTicker(symbol)} ${networkLabel(symbol, network)}` : "")
+                        : f.label,
+                    };
+                  })}
                 />
                 <Input required placeholder="Wallet address" value={form.walletAddress} onChange={e => setForm(f => ({ ...f, walletAddress: e.target.value }))} className="bg-muted/60 dark:bg-white/5 border-border dark:border-white/10 font-mono text-sm" />
                 <div className="space-y-2">

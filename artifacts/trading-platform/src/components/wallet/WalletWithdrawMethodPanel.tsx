@@ -1,21 +1,15 @@
 import { useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { FiatPayoutAccountPanel } from "@/components/exchange/FiatPayoutAccountPanel";
 import { PayoutAccountDetailsCard } from "@/components/wallet/PayoutAccountDetailsCard";
 import type { PaymentAccount } from "@/components/wallet/payout-account-types";
-import {
-  CRYPTO_SYMBOLS,
-  defaultNetworkForSymbol,
-  formatCryptoLabel,
-  networksForSymbol,
-  networksMatch,
-} from "@/components/wallet/crypto-networks";
+import { networksMatch } from "@/components/wallet/crypto-networks";
+import { CryptoCoinNetworkSelect } from "@/components/wallet/CryptoCoinNetworkSelect";
+import { cryptoTicker, networkLabel } from "@/components/wallet/supported-crypto";
 import { Building2, Smartphone, Coins, Plus, IndianRupee } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Link } from "wouter";
@@ -23,7 +17,6 @@ import {
   PaymentMethodCategorySelect,
   PaymentMethodFieldLabel,
   PaymentMethodSelect,
-  financeInputClass,
 } from "@/components/wallet/PaymentMethodField";
 import { DepositWithdrawalMethodsBanner } from "@/components/finance/DepositWithdrawalMethodsBanner";
 import { fetchPaymentMethodVisibility, ALL_ENABLED } from "@/lib/payment-method-visibility";
@@ -89,10 +82,8 @@ export function WalletWithdrawMethodPanel({
 
   const selectedCrypto = cryptoAccounts.find(a => a.id === selectedAccountId) ?? null;
 
-  useEffect(() => {
-    if (method !== "crypto") return;
-    onCryptoChainChange(defaultNetworkForSymbol(cryptoSymbol));
-  }, [cryptoSymbol, method, onCryptoChainChange]);
+  const cryptoReady = Boolean(cryptoSymbol && cryptoChain);
+  const cryptoLabel = `${cryptoTicker(cryptoSymbol)} on ${networkLabel(cryptoSymbol, cryptoChain)}`;
 
   useEffect(() => {
     if (method !== "crypto") return;
@@ -184,42 +175,25 @@ export function WalletWithdrawMethodPanel({
         </TabsContent>
 
         <TabsContent value="crypto" className="mt-3 space-y-4 min-w-0">
-          <div className="space-y-3 p-3 rounded-xl border border-orange-500/20 bg-orange-500/5">
-            <p className="text-xs font-semibold text-orange-700 dark:text-orange-300">Select asset & chain</p>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <PaymentMethodFieldLabel tone="crypto">Asset</PaymentMethodFieldLabel>
-                <Select value={cryptoSymbol} onValueChange={onCryptoSymbolChange}>
-                  <SelectTrigger className={financeInputClass("h-9 font-medium")}><SelectValue /></SelectTrigger>
-                  <SelectContent className="border-border bg-popover">
-                    {CRYPTO_SYMBOLS.map(s => (
-                      <SelectItem key={s} value={s} className="focus:bg-orange-500/15 dark:focus:text-orange-200">{s}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1">
-                <PaymentMethodFieldLabel tone="crypto">Chain</PaymentMethodFieldLabel>
-                <Select value={cryptoChain} onValueChange={onCryptoChainChange}>
-                  <SelectTrigger className={financeInputClass("h-9 font-medium")}><SelectValue /></SelectTrigger>
-                  <SelectContent className="border-border bg-popover">
-                    {networksForSymbol(cryptoSymbol).map(n => (
-                      <SelectItem key={n.value} value={n.value} className="focus:bg-orange-500/15 dark:focus:text-orange-200">{n.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </div>
+          <CryptoCoinNetworkSelect
+            symbol={cryptoSymbol}
+            network={cryptoChain}
+            onChange={(symbol, network) => {
+              onCryptoSymbolChange(symbol);
+              onCryptoChainChange(network);
+              onPayoutConfirmedChange(false);
+            }}
+          />
 
+          {cryptoReady && (<>
           <div className="space-y-2">
             {cryptoAccounts.length === 0 ? (
               <div className="p-3 rounded-lg border border-orange-500/25 bg-orange-500/5 text-sm text-muted-foreground space-y-2">
                 <PaymentMethodFieldLabel tone="crypto" className="block mb-1">
                   Select saved crypto wallet
                 </PaymentMethodFieldLabel>
-                <p>No saved {formatCryptoLabel(cryptoSymbol, cryptoChain)} wallet yet.</p>
-                <Link href="/account?tab=payout&type=crypto">
+                <p>No saved {cryptoLabel} wallet yet.</p>
+                <Link href={`/account?tab=payout&type=crypto&coin=${encodeURIComponent(cryptoSymbol)}&network=${encodeURIComponent(cryptoChain)}`}>
                   <Button type="button" size="sm" variant="outline" className="border-orange-500/30 text-orange-700 dark:text-orange-300">
                     <Plus className="h-3.5 w-3.5 mr-1" /> Add crypto wallet
                   </Button>
@@ -237,7 +211,7 @@ export function WalletWithdrawMethodPanel({
                 placeholder="Choose wallet"
                 options={cryptoAccounts.map(a => ({
                   value: String(a.id),
-                  label: `${a.label} — ${formatCryptoLabel(a.cryptoSymbol, a.cryptoNetwork)}${a.isDefault ? " (default)" : ""}`,
+                  label: `${a.label} — ${a.walletAddress?.slice(0, 10) ?? ""}…${a.isDefault ? " (default)" : ""}`,
                 }))}
               />
             )}
@@ -256,8 +230,8 @@ export function WalletWithdrawMethodPanel({
           )}>
             <p className="text-xs text-muted-foreground leading-relaxed">
               {selectedCrypto
-                ? `${cryptoSymbol} on ${cryptoChain} will be sent to wallet ${selectedCrypto.walletAddress?.slice(0, 8)}… after admin approval.`
-                : `Select a saved ${formatCryptoLabel(cryptoSymbol, cryptoChain)} wallet or add one in My Accounts.`}
+                ? `${cryptoLabel} will be sent to wallet ${selectedCrypto.walletAddress?.slice(0, 8)}… after admin approval.`
+                : `Select a saved ${cryptoLabel} wallet or add one in My Accounts.`}
             </p>
             <div className="flex items-start gap-3">
               <Checkbox
@@ -272,6 +246,7 @@ export function WalletWithdrawMethodPanel({
               </Label>
             </div>
           </div>
+          </>)}
         </TabsContent>
       </Tabs>
     </div>

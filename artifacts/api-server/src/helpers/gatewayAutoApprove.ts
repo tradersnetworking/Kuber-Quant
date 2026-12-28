@@ -37,7 +37,7 @@ export async function tryAutoApproveGatewayDeposit(transactionId: number): Promi
     const dualThreshold = Number(await getSetting("dual_approval_threshold_usd", "10000"));
 
     const { convertToUsd } = await import("./exchangeRateService");
-    const CRYPTO = new Set(["BTC", "ETH", "USDT"]);
+    const { CRYPTO_CURRENCIES: CRYPTO } = await import("./cryptoCurrencies");
     const amountUsd = CRYPTO.has(txn.currency.toUpperCase())
       ? Number(txn.amount)
       : await convertToUsd(Number(txn.amount), txn.currency);

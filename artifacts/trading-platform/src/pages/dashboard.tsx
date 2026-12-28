@@ -1,4 +1,5 @@
 import * as ApiHooks from "@workspace/api-client-react";
+import { isSupportedCrypto } from "@/components/wallet/supported-crypto";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -44,7 +45,7 @@ const STATUS_BADGE: Record<string, string> = {
 };
 
 function fmtTxnAmount(amount: number, currency: string) {
-  const prefix = !["BTC", "ETH"].includes(currency) && currency !== "USDT" ? "$" : "";
+  const prefix = !isSupportedCrypto(currency) ? "$" : "";
   return `${prefix}${Math.abs(amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
 }
 

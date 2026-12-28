@@ -15,6 +15,7 @@ import {
 } from "@/components/wallet/deposit-account-utils";
 import { resolveCryptoDepositTabs, findCryptoDepositAccount } from "@/components/wallet/crypto-networks";
 import { WalletDepositMethodPanel, type WalletDepositMethod } from "@/components/wallet/WalletDepositMethodPanel";
+import { cryptoTicker } from "@/components/wallet/supported-crypto";
 import { ExchangeDepositProofPanel, isExchangeProofReady } from "@/components/exchange/ExchangeDepositProofPanel";
 import { DEPOSIT_BUTTON_CLASS } from "@/lib/wallet-action-styles";
 import { DEPOSIT_FIAT_CURRENCIES } from "@/lib/wallet-currency-options";
@@ -192,7 +193,9 @@ export function WalletDepositForm({ onSuccess, compact }: FormProps) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <FinanceFieldLabel tone="amount">Amount</FinanceFieldLabel>
+              <FinanceFieldLabel tone="amount">
+                {isCrypto && activeCryptoTab ? `Amount (${cryptoTicker(activeCryptoTab.symbol)})` : "Amount"}
+              </FinanceFieldLabel>
               <Input
                 type="number"
                 required

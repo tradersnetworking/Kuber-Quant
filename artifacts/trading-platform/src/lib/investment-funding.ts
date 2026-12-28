@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { financeQueryOptions } from "@/lib/invalidate-finance-queries";
+import { isSupportedCrypto } from "@/components/wallet/supported-crypto";
 
 export type InvestmentFundingSnapshot = {
   currency: string;
@@ -47,7 +48,7 @@ export function currencySymbol(currency: string): string {
   const cur = currency.toUpperCase();
   if (cur === "INR") return "₹";
   if (cur === "EUR") return "€";
-  if (["BTC", "ETH", "USDT", "TRX", "BNB"].includes(cur)) return "";
+  if (isSupportedCrypto(cur)) return "";
   return "$";
 }
 

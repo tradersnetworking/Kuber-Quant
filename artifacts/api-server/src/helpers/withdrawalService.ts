@@ -7,7 +7,7 @@ import { convertToUsd, convertFromUsd } from "./exchangeRateService";
 import { assertWithdrawalAllowed } from "./withdrawalFraudGuard";
 import { assertKycVerified } from "./kycGateService";
 
-const CRYPTO = new Set(["BTC", "ETH", "USDT"]);
+import { CRYPTO_CURRENCIES as CRYPTO } from "./cryptoCurrencies";
 function mapTxn(t: typeof transactionsTable.$inferSelect) {
   return {
     id: t.id,

@@ -1,3 +1,5 @@
+import { isSupportedCryptoCurrency } from "./cryptoCurrencies";
+
 /** Supported crypto assets on the exchange (symbol + network key). */
 export const EXCHANGE_ASSETS = [
   { symbol: "BTC", network: "Bitcoin", label: "Bitcoin (BTC)", sortOrder: 10 },
@@ -41,7 +43,7 @@ export function exchangeAssetKey(symbol: string, network: string): string {
 
 export function ledgerCurrencyForCrypto(symbol: string): string {
   const s = symbol.toUpperCase();
-  if (["BTC", "ETH", "USDT", "TRX", "BNB", "DOGE", "LTC", "XRP"].includes(s)) return s;
+  if (isSupportedCryptoCurrency(s)) return s;
   return "USDT";
 }
 

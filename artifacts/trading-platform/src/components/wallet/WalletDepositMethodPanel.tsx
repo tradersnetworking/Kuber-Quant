@@ -1,10 +1,16 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { fetchPaymentMethodVisibility, ALL_ENABLED } from "@/lib/payment-method-visibility";
 import { CredentialRow } from "@/components/wallet/CredentialRow";
 import { OnlineGatewayCheckoutPanel } from "@/components/wallet/OnlineGatewayCheckoutPanel";
-import { CryptoAssetIcon } from "@/components/wallet/CryptoAssetIcon";
+import { CryptoCoinNetworkSelect } from "@/components/wallet/CryptoCoinNetworkSelect";
+import {
+  SUPPORTED_COINS,
+  cryptoTicker,
+  findSupportedNetwork,
+  networkLabel,
+} from "@/components/wallet/supported-crypto";
 import {
   enrichDepositAccount,
   resolveDepositQrSrc,
@@ -63,7 +69,18 @@ export function WalletDepositMethodPanel({
     .filter(g => isLiveCheckoutGateway(g.type));
   const crypto = (depositAccounts?.crypto || []).map(enrichDepositAccount);
   const cryptoTabs = resolveCryptoDepositTabs(crypto);
-  const configuredCryptoTabs = cryptoTabs.filter(t => findCryptoDepositAccount(crypto, t));
+  const configuredCryptoTabs = cryptoTabs.filter(t =>
+    findSupportedNetwork(t.symbol, t.network) && findCryptoDepositAccount(crypto, t),
+  );
+  const cryptoCoins = SUPPORTED_COINS
+    .map(c => ({
+      ...c,
+      networks: c.networks.filter(n => configuredCryptoTabs.some(t =>
+        t.symbol === c.symbol && findSupportedNetwork(t.symbol, t.network)?.value === n.value,
+      )),
+    }))
+    .filter(c => c.networks.length > 0);
+  const [pendingCoin, setPendingCoin] = useState("");
 
   const { data: visibility } = useQuery({
     queryKey: ["/api/payments/method-visibility"],
@@ -82,6 +99,18 @@ export function WalletDepositMethodPanel({
   const activeBank = bank.find(a => String(a.id) === accountId);
   const activeCryptoTab = configuredCryptoTabs.find(t => t.key === accountId);
   const activeCrypto = activeCryptoTab ? findCryptoDepositAccount(crypto, activeCryptoTab) : undefined;
+  const cryptoSymbol = activeCryptoTab?.symbol ?? pendingCoin;
+  const cryptoNetwork = activeCryptoTab?.network ?? "";
+
+  function handleCryptoChange(symbol: string, network: string) {
+    setPendingCoin(symbol);
+    const match = network
+      ? configuredCryptoTabs.find(t =>
+        t.symbol === symbol && findSupportedNetwork(t.symbol, t.network)?.value === network,
+      )
+      : undefined;
+    onAccountIdChange(match?.key ?? "");
+  }
 
   useEffect(() => {
     if (method) return;
@@ -94,8 +123,11 @@ export function WalletDepositMethodPanel({
     if (method === "digital_rupee" && digitalRupee.length) onAccountIdChange(String(digitalRupee[0].id));
     if (method === "bank" && bank.length) onAccountIdChange(String(bank[0].id));
     if (method === "gateway" && online.length) onAccountIdChange(String(online[0].id));
-    if (method === "crypto" && configuredCryptoTabs.length) onAccountIdChange(configuredCryptoTabs[0].key);
-  }, [method, upi, digitalRupee, bank, online, configuredCryptoTabs, accountId, onAccountIdChange]);
+  }, [method, upi, digitalRupee, bank, online, accountId, onAccountIdChange]);
+
+  useEffect(() => {
+    setPendingCoin("");
+  }, [method]);
 
   return (
     <div className="space-y-4">
@@ -293,25 +325,17 @@ export function WalletDepositMethodPanel({
             <EmptyMethod message="No crypto deposit wallets configured. Contact support." />
           ) : (
             <>
-              <PaymentMethodSelect
-                tone="crypto"
-                label="Select coin / network"
-                value={accountId}
-                onValueChange={onAccountIdChange}
-                placeholder="Choose crypto asset"
-                options={configuredCryptoTabs.map(t => ({
-                  value: t.key,
-                  label: (
-                    <span className="flex items-center gap-2">
-                      <CryptoAssetIcon symbol={t.symbol} network={t.network} coinName={t.coinName} size="xs" />
-                      {t.label}
-                    </span>
-                  ),
-                }))}
+              <CryptoCoinNetworkSelect
+                coins={cryptoCoins}
+                symbol={cryptoSymbol}
+                network={cryptoNetwork}
+                onChange={handleCryptoChange}
               />
               {activeCryptoTab && activeCrypto && (
                 <div className="rounded-xl border border-amber-500/20 bg-muted dark:bg-black/25 p-4 space-y-3">
-                  <p className="text-sm font-medium">{activeCryptoTab.label}</p>
+                  <p className="text-sm font-medium">
+                    {cryptoTicker(activeCryptoTab.symbol)} · {networkLabel(activeCryptoTab.symbol, activeCryptoTab.network)}
+                  </p>
                   {resolveDepositQrSrc({ qrCodeUrl: activeCrypto.qrCodeUrl, walletAddress: activeCrypto.walletAddress }) && (
                     <QrImage
                       src={resolveDepositQrSrc({ qrCodeUrl: activeCrypto.qrCodeUrl, walletAddress: activeCrypto.walletAddress })}
@@ -320,7 +344,8 @@ export function WalletDepositMethodPanel({
                       className="mx-auto max-h-44 rounded-lg border border-border dark:border-white/10 bg-white p-2"
                     />
                   )}
-                  <CredentialRow label="Coin" value={`${activeCrypto.symbol} (${activeCrypto.network})`} copyable={false} />
+                  <CredentialRow label="Coin" value={cryptoTicker(activeCrypto.symbol)} copyable={false} />
+                  <CredentialRow label="Network" value={networkLabel(activeCrypto.symbol, activeCrypto.network)} copyable={false} />
                   <CredentialRow label="Address" value={activeCrypto.walletAddress} mono />
                 </div>
               )}

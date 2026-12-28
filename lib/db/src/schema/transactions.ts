@@ -3,7 +3,10 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
 export const transactionTypeEnum = pgEnum("transaction_type", ["deposit", "withdrawal"]);
-export const transactionCurrencyEnum = pgEnum("transaction_currency", ["USD", "EUR", "INR", "BTC", "ETH", "USDT", "TRX", "BNB"]);
+export const transactionCurrencyEnum = pgEnum("transaction_currency", [
+  "USD", "EUR", "INR", "BTC", "ETH", "USDT", "TRX", "BNB",
+  "USDC", "SOL", "POL", "DOGE", "LTC", "XRP", "ZEC", "EURC", "USDE", "USDS",
+]);
 export const transactionStatusEnum = pgEnum("transaction_status", ["pending", "approved", "rejected"]);
 
 export const transactionsTable = pgTable("transactions", {

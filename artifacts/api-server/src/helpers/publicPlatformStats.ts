@@ -2,7 +2,7 @@ import { dbRead, usersTable, transactionsTable, investmentsTable, walletLedgerTa
 import { eq, sql, and } from "@workspace/db/orm";
 import { convertToUsd } from "./exchangeRateService";
 
-const CRYPTO = new Set(["BTC", "ETH", "USDT", "TRX", "BNB"]);
+import { CRYPTO_CURRENCIES as CRYPTO } from "./cryptoCurrencies";
 
 /** Sanitized platform statistics for public trust display. */
 export async function getPublicPlatformStats() {

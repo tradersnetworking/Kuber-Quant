@@ -82,10 +82,17 @@ function matchesCryptoGateway(
   );
 }
 
+let bootstrapInFlight: Promise<void> | null = null;
+
 /** Insert missing crypto gateways (e.g. USDT BEP20) without overwriting admin-configured wallets. */
 export async function ensureDefaultCryptoGateways(force = false): Promise<void> {
   if (!force && process.env.BOOTSTRAP_PAYMENT_GATEWAYS === "false") return;
+  // Startup callers run concurrently; share one pass so rows are not inserted twice.
+  bootstrapInFlight ??= insertMissingCryptoGateways().finally(() => { bootstrapInFlight = null; });
+  return bootstrapInFlight;
+}
 
+async function insertMissingCryptoGateways(): Promise<void> {
   try {
     const existing = await db.select().from(paymentGatewaysTable);
     const crypto = existing.filter(g => g.type === "crypto");

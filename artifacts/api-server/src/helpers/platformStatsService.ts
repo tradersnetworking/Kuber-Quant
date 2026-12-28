@@ -3,7 +3,7 @@ import { convertToUsd } from "./exchangeRateService";
 
 export type StatsPeriod = "all" | "present" | "day" | "week" | "month" | "quarter" | "half_year" | "year" | "custom";
 
-const CRYPTO_CURRENCIES = new Set(["BTC", "ETH", "USDT", "TRX", "BNB"]);
+import { CRYPTO_CURRENCIES } from "./cryptoCurrencies";
 
 export function isCryptoCurrency(currency: string): boolean {
   return CRYPTO_CURRENCIES.has(currency.toUpperCase());

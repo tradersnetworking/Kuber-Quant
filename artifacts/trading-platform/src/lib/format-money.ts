@@ -1,3 +1,5 @@
+import { isSupportedCrypto } from "@/components/wallet/supported-crypto";
+
 /** Safely format a wallet/API balance for display (handles strings and null). */
 export function formatFiatBalance(value: unknown): string {
   const n = Number(value);
@@ -53,7 +55,7 @@ export function formatCurrencyAmount(amount: number, currency: string): string {
   const cur = currency.toUpperCase();
   if (cur === "INR") return `₹${formatInrAmount(amount)}`;
   if (cur === "EUR") return `€${formatPlatformAmount(amount)}`;
-  if (["BTC", "ETH", "USDT"].includes(cur)) {
+  if (isSupportedCrypto(cur)) {
     return `${amount.toLocaleString(undefined, { maximumFractionDigits: 8 })} ${cur}`;
   }
   return `$${formatPlatformAmount(amount)}`;

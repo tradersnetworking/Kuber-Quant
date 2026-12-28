@@ -679,7 +679,7 @@ export async function submitExchangeDeposit(userId: number, orderId: number, opt
 
   if (!depositTransactionId) {
     const isBuy = order.side === "buy";
-    type TxnCur = "USD" | "INR" | "EUR" | "BTC" | "ETH" | "USDT" | "TRX" | "BNB";
+    type TxnCur = typeof transactionsTable.$inferSelect.currency;
     const txnCurrency: TxnCur = isBuy
       ? (order.fiatCurrency.toUpperCase() as TxnCur)
       : (ledgerCurrencyForCrypto(order.cryptoSymbol) as TxnCur);

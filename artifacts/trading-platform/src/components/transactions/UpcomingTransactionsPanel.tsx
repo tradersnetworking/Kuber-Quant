@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { isSupportedCrypto } from "@/components/wallet/supported-crypto";
 import { format } from "date-fns";
 import { Link } from "wouter";
 import {
@@ -66,7 +67,7 @@ const TYPE_TONE: Record<string, string> = {
 };
 
 function fmtAmount(amount: number, currency: string) {
-  const prefix = !["BTC", "ETH"].includes(currency) && currency !== "USDT" ? "$" : "";
+  const prefix = !isSupportedCrypto(currency) ? "$" : "";
   return `${prefix}${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 8 })} ${currency}`;
 }
 
