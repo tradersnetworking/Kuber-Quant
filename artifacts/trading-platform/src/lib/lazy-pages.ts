@@ -47,4 +47,5 @@ export const RiskDisclosurePage = lazy(() => import("@/pages/legal/risk-disclosu
 export const CookiePolicyPage = lazy(() => import("@/pages/legal/cookie-policy"));
 export const AmlPolicyPage = lazy(() => import("@/pages/legal/aml-policy"));
 export const AboutPage = lazy(() => import("@/pages/about"));
+export const ContactPage = lazy(() => import("@/pages/contact"));
 export const LandingPage = lazy(() => import("@/pages/landing"));

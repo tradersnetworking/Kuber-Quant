@@ -5,8 +5,10 @@ import "./index.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import "@/lib/i18n";
 import { initSentry } from "@/lib/sentry";
+import { registerWebMcp } from "@/lib/webmcp";
 
 initSentry();
+registerWebMcp();
 
 const base = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 if (base) {

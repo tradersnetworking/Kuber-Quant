@@ -7,6 +7,7 @@ const PUBLIC_EXACT = new Set([
   "/register",
   "/register/manager",
   "/about",
+  "/contact",
   "/privacy-policy",
   "/terms-of-service",
   "/risk-disclosure",

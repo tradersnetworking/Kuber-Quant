@@ -1,0 +1,20 @@
+# Kuber Quant
+
+> Algorithmic trading software for MT4 and MT5, including Expert Advisors, copy trading, and account plans. Trading involves risk. Past results do not predict future results.
+
+Public pages:
+
+- [Home](https://kuberquant.com/): platform overview.
+- [About](https://kuberquant.com/about)
+- [Contact](https://kuberquant.com/contact): email support@kuberquant.com or Telegram https://t.me/KuberQuantSupport
+- [Privacy policy](https://kuberquant.com/privacy-policy)
+- [Terms of service](https://kuberquant.com/terms-of-service)
+- [Risk disclosure](https://kuberquant.com/risk-disclosure)
+- [Cookie policy](https://kuberquant.com/cookie-policy)
+- [AML policy](https://kuberquant.com/aml-policy)
+- [Sitemap](https://kuberquant.com/sitemap.xml)
+- [MCP server card](https://kuberquant.com/.well-known/mcp/server-card.json)
+
+A read-only MCP endpoint is at https://kuberquant.com/mcp.
+
+Account, wallet, admin, and staff pages require a login and are not public reading material.

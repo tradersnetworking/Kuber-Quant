@@ -9,6 +9,7 @@ import NotFound from "@/pages/not-found";
 import {
   LandingPage,
   AboutPage,
+  ContactPage,
   LoginPage,
   RegisterPage,
   RegisterManagerPage,
@@ -420,6 +421,7 @@ function MainRouter() {
         <Route path="/register" component={RegisterPage} />
         <Route path="/register/manager" component={RegisterManagerPage} />
         <Route path="/about" component={AboutPage} />
+        <Route path="/contact" component={ContactPage} />
         <Route path="/privacy-policy" component={PrivacyPolicyPage} />
         <Route path="/terms-of-service" component={TermsOfServicePage} />
         <Route path="/risk-disclosure" component={RiskDisclosurePage} />

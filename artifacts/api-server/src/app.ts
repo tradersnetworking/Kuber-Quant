@@ -13,6 +13,7 @@ import { logger } from "./lib/logger";
 import { getUploadRoot } from "./middlewares/upload";
 import { createRateLimitStore } from "./helpers/redisRateLimitStore";
 import { captureException } from "./lib/sentry";
+import { mountPublicAgentRoutes } from "./helpers/publicAgent";
 
 const app: Express = express();
 
@@ -98,6 +99,7 @@ app.use("/api/auth/verify-otp", authLimiter);
 
 app.use("/api", geoBlockGate);
 app.use("/api", router);
+mountPublicAgentRoutes(app);
 
 if (process.env.NODE_ENV !== "production" && process.env.SERVE_SPA !== "true") {
   app.get("/", (_req, res) => {
@@ -121,6 +123,15 @@ if (process.env.NODE_ENV !== "production" && process.env.SERVE_SPA !== "true") {
 
 if (process.env.NODE_ENV === "production" && process.env.SERVE_SPA !== "false") {
   const webDist = process.env.WEB_DIST || path.resolve(process.cwd(), "artifacts/trading-platform/dist/public");
+  app.use((req, res, next) => {
+    if (req.method !== "GET" && req.method !== "HEAD") return next();
+    const accept = String(req.headers.accept || "");
+    if (req.path !== "/" || (req.query.format !== "markdown" && !accept.includes("text/markdown"))) return next();
+    const llms = path.join(webDist, "llms.txt");
+    if (!existsSync(llms)) return next();
+    res.setHeader("Link", "<https://kuberquant.com/llms.txt>; rel=\"describedby\"; type=\"text/plain\"");
+    res.type("text/markdown").set("Cache-Control", "no-cache").send(readFileSync(llms, "utf8"));
+  });
   app.use(
     express.static(webDist, {
       maxAge: "1y",
@@ -129,6 +140,7 @@ if (process.env.NODE_ENV === "production" && process.env.SERVE_SPA !== "false") 
           res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
         } else if (filePath.endsWith("index.html")) {
           res.setHeader("Cache-Control", "no-cache");
+          res.setHeader("Link", "<https://kuberquant.com/llms.txt>; rel=\"describedby\"; type=\"text/plain\"");
         }
       },
     }),
@@ -136,13 +148,70 @@ if (process.env.NODE_ENV === "production" && process.env.SERVE_SPA !== "false") 
   const spaIndex = path.join(webDist, "index.html");
   let cachedSpaHtml: string | null = null;
 
-  function serveSpa(_req: express.Request, res: express.Response, next: express.NextFunction) {
+  const publicPages = new Set([
+    "/",
+    "/login",
+    "/staff-login",
+    "/forgot-password",
+    "/register",
+    "/register/manager",
+    "/about",
+    "/contact",
+    "/privacy-policy",
+    "/terms-of-service",
+    "/risk-disclosure",
+    "/cookie-policy",
+    "/aml-policy",
+  ]);
+  const appPrefixes = [
+    "/dashboard",
+    "/wallet",
+    "/admin",
+    "/manager",
+    "/staff-login",
+    "/support-team",
+    "/super-admin",
+    "/login",
+    "/register",
+    "/earn",
+    "/money",
+    "/exchange",
+    "/plans",
+    "/kyc",
+    "/referral",
+    "/mt5-accounts",
+    "/support",
+    "/notifications",
+    "/investments",
+    "/trades",
+    "/algo-trading",
+    "/copy-trading",
+    "/ea-strategies",
+    "/transactions",
+    "/settings",
+    "/account",
+    "/mt5-relay",
+    "/agreements",
+    "/promoter",
+  ];
+
+  function serveSpa(req: express.Request, res: express.Response, next: express.NextFunction) {
     try {
       if (!cachedSpaHtml) {
         if (!existsSync(spaIndex)) {
           return next(new Error(`SPA index missing: ${spaIndex}`));
         }
         cachedSpaHtml = readFileSync(spaIndex, "utf8");
+      }
+      const origin = "https://kuberquant.com";
+      res.setHeader("Link", `<${origin}/llms.txt>; rel="describedby"; type="text/plain"`);
+      const accept = String(req.headers.accept || "");
+      if (req.query.format === "markdown" || accept.includes("text/markdown")) {
+        const llms = path.join(webDist, "llms.txt");
+        if (existsSync(llms)) {
+          res.type("text/markdown").set("Cache-Control", "no-cache").send(readFileSync(llms, "utf8"));
+          return;
+        }
       }
       res.type("html").set("Cache-Control", "no-cache").send(cachedSpaHtml);
     } catch (err) {
@@ -153,8 +222,13 @@ if (process.env.NODE_ENV === "production" && process.env.SERVE_SPA !== "false") 
   app.use((req, res, next) => {
     if (req.method !== "GET" && req.method !== "HEAD") return next();
     const p = (req.path || req.url?.split("?")[0] || "").replace(/\/+$/, "") || "/";
-    if (p === "/" || p.startsWith("/api") || p.startsWith("/uploads")) return next();
+    if (p.startsWith("/api") || p.startsWith("/uploads") || p.startsWith("/mcp") || p.startsWith("/.well-known")) return next();
     if (/\.[a-z0-9]+$/i.test(p)) return next();
+    const known = publicPages.has(p) || appPrefixes.some((prefix) => p === prefix || p.startsWith(`${prefix}/`));
+    if (!known) {
+      res.status(404).type("html").send("<!doctype html><html lang=\"en\"><head><title>Page not found</title></head><body><h1>Page not found</h1><p><a href=\"/\">Kuber Quant home</a></p></body></html>");
+      return;
+    }
     serveSpa(req, res, next);
   });
 }

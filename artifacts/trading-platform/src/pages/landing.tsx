@@ -316,6 +316,7 @@ export default function LandingPage() {
       { href: "#staking", label: t("landing.staking"), show: isEnabled("staking") },
       { href: "#payments", label: t("landing.payments") },
       { href: "/about", label: t("landing.about") },
+      { href: "/contact", label: t("landing.contact", { defaultValue: "Contact" }) },
     ].filter(l => l.show !== false),
     [isEnabled, services, t],
   );
@@ -981,6 +982,38 @@ export default function LandingPage() {
       <LandingPublicStatsSection />
       <LandingTrustCtaSection />
 
+      <section id="faq" className="w-full py-12 sm:py-16 px-4 sm:px-6 border-t border-border dark:border-white/10">
+        <div className={LANDING_CONTENT}>
+          <h2 className="text-2xl sm:text-3xl font-bold mb-6 tracking-tight">Frequently asked questions</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Card className="border-border">
+              <CardContent className="p-5 space-y-2">
+                <h3 className="font-semibold text-sm sm:text-base">What is Kuber Quant?</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">Kuber Quant provides algorithmic trading, copy trading, Expert Advisor strategies, investment plans, and staking for MetaTrader 4 and MetaTrader 5. Trading involves risk of loss.</p>
+              </CardContent>
+            </Card>
+            <Card className="border-border">
+              <CardContent className="p-5 space-y-2">
+                <h3 className="font-semibold text-sm sm:text-base">How can I contact Kuber Quant?</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">Email <a href="mailto:support@kuberquant.com" className="text-amber-700 dark:text-amber-400 hover:underline">support@kuberquant.com</a> or open the <Link href="/contact" className="text-amber-700 dark:text-amber-400 hover:underline">contact page</Link>. Support is also on Telegram at <a href="https://t.me/KuberQuantSupport" className="text-amber-700 dark:text-amber-400 hover:underline">t.me/KuberQuantSupport</a>.</p>
+              </CardContent>
+            </Card>
+            <Card className="border-border">
+              <CardContent className="p-5 space-y-2">
+                <h3 className="font-semibold text-sm sm:text-base">Do I need an account?</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">Platform services require an account. About, contact, and the legal policies can be read without signing in.</p>
+              </CardContent>
+            </Card>
+            <Card className="border-border">
+              <CardContent className="p-5 space-y-2">
+                <h3 className="font-semibold text-sm sm:text-base">Where are the risk and legal policies?</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">See the <Link href="/risk-disclosure" className="text-amber-700 dark:text-amber-400 hover:underline">risk disclosure</Link>, <Link href="/terms-of-service" className="text-amber-700 dark:text-amber-400 hover:underline">terms of service</Link>, <Link href="/privacy-policy" className="text-amber-700 dark:text-amber-400 hover:underline">privacy policy</Link>, <Link href="/cookie-policy" className="text-amber-700 dark:text-amber-400 hover:underline">cookie policy</Link>, and <Link href="/aml-policy" className="text-amber-700 dark:text-amber-400 hover:underline">AML policy</Link>.</p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+
       {/* Footer */}
       <footer className="w-full relative z-10 overflow-x-hidden border-t border-amber-500/20 dark:border-white/10 bg-gradient-to-br from-amber-50 via-white to-emerald-50/80 dark:from-[#050A14] dark:via-background dark:to-[#050A14]">
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -1046,6 +1079,12 @@ export default function LandingPage() {
                   <Link href="/about" className="inline-flex items-center gap-1.5 transition-colors hover:text-amber-600 dark:hover:text-amber-400">
                     <ChevronRight className="h-3 w-3 opacity-40" />
                     {t("landing.about")}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/contact" className="inline-flex items-center gap-1.5 transition-colors hover:text-amber-600 dark:hover:text-amber-400">
+                    <ChevronRight className="h-3 w-3 opacity-40" />
+                    {t("landing.contact", { defaultValue: "Contact" })}
                   </Link>
                 </li>
                 {FOOTER_PLATFORM_LINKS.map(link => {

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
+  "version": "1.0",
+  "protocolVersion": "2025-06-18",
+  "name": "kuberquant",
+  "title": "Kuber Quant",
+  "serverInfo": {
+    "name": "kuberquant",
+    "title": "Kuber Quant",
+    "version": "1.0.0"
+  },
+  "description": "Read-only tools for Kuber Quant contact details, public pages, and platform overview.",
+  "websiteUrl": "https://kuberquant.com",
+  "documentationUrl": "https://kuberquant.com/llms.txt",
+  "endpoint": "https://kuberquant.com/mcp",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "/mcp",
+    "url": "https://kuberquant.com/mcp"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://kuberquant.com/mcp"
+    }
+  ],
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    }
+  },
+  "authentication": {
+    "required": false
+  }
+}

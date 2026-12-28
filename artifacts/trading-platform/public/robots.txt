@@ -1,2 +1,11 @@
 User-agent: *
 Allow: /
+Disallow: /dashboard
+Disallow: /wallet
+Disallow: /admin
+Disallow: /manager
+Disallow: /staff-login
+Disallow: /api/
+
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Sitemap: https://kuberquant.com/sitemap.xml
